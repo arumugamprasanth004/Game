@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "name": "Auto Test Creation",
+  "description": "Automatically analyzes new or modified JavaScript files and creates or updates corresponding test cases to maintain comprehensive test coverage and create/update unit test cases in unit testing test cases folder",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "*.js",
+      ".css"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A JavaScript file has been modified. Please analyze the code changes and create or update the corresponding test cases in the tests directory and add/update test cases in unit testing test cases .  Follow the testing standards: use Jest, place tests in __AC_tests__ directory with .test.js suffix, mock external API calls, create tests for both functionality and UI, and aim for 100% code coverage. If this is a new file, create comprehensive test cases. If it's an existing file, update tests to cover any new or modified functionality."
+  },
+  "workspaceFolderName": "Trial",
+  "shortName": "auto-test-creation"
+}

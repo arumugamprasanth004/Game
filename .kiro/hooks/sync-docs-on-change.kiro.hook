@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "name": "Sync Documentation on Source Changes",
+  "description": "Automatically updates design.md and requirements.md files with acceptance criteria when source files are modified",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "*.js",
+      "*.html",
+      "*.css",
+      "*.json"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A source file has been changed. Please review the changes and update the design.md and requirements.md files accordingly. Also ensure the acceptance criteria are updated to reflect any new functionality or modifications. Focus on keeping the documentation aligned with the current implementation."
+  },
+  "workspaceFolderName": "Trial",
+  "shortName": "sync-docs-on-change"
+}
