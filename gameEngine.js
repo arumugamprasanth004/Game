@@ -16,7 +16,8 @@ const GameEngine = (function() {
         currentPlayer: 'X',
         status: 'playing', // 'playing', 'won', 'draw'
         winner: null,
-        winningCells: []
+        winningCells: [],
+        moveCount: 0
     };
 
     // Session scorecard - tracks wins for multiple games
@@ -42,7 +43,8 @@ const GameEngine = (function() {
             currentPlayer: 'X',
             status: 'playing',
             winner: null,
-            winningCells: []
+            winningCells: [],
+            moveCount: 0
         };
         return { ...gameState };
     }
@@ -53,6 +55,14 @@ const GameEngine = (function() {
      */
     function getCurrentPlayer() {
         return gameState.currentPlayer;
+    }
+
+    /**
+     * Get current move count
+     * @returns {number} Number of moves made in current game
+     */
+    function getMoveCount() {
+        return gameState.moveCount;
     }
 
     /**
@@ -120,7 +130,8 @@ const GameEngine = (function() {
             currentPlayer: gameState.currentPlayer,
             status: gameState.status,
             winner: gameState.winner,
-            winningCells: [...gameState.winningCells]
+            winningCells: [...gameState.winningCells],
+            moveCount: gameState.moveCount
         };
     }
     
@@ -180,6 +191,7 @@ const GameEngine = (function() {
 
         // Make the move
         gameState.board[row][col] = player;
+        gameState.moveCount++;
 
         // Check for win condition
         const winResult = checkWinCondition(gameState.board);
@@ -345,6 +357,7 @@ const GameEngine = (function() {
         checkDrawCondition,
         resetGame,
         getCurrentPlayer,
+        getMoveCount,
         getGameState,
         getSessionScore,
         updateSessionScore,

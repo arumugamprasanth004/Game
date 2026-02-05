@@ -24,11 +24,6 @@
                 // Game ended - show result
                 UIController.displayGameResult(moveResult.result);
                 
-                // Highlight winning cells if there's a winner
-                if (moveResult.winningCells && moveResult.winningCells.length > 0) {
-                    UIController.highlightWinningCells(moveResult.winningCells);
-                }
-                
                 // Update scorecard after game ends
                 const sessionScore = GameEngine.getSessionScore();
                 UIController.updateScorecard(sessionScore);

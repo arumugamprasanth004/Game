@@ -53,6 +53,16 @@ const UIController = (function() {
                     cell.classList.add(cellValue.toLowerCase());
                 }
 
+                // Check if this cell is a winning cell
+                if (gameState.winningCells && gameState.winningCells.length > 0) {
+                    const isWinningCell = gameState.winningCells.some(
+                        winCell => winCell.row === row && winCell.col === col
+                    );
+                    if (isWinningCell) {
+                        cell.classList.add('winning');
+                    }
+                }
+
                 elements.gameBoard.appendChild(cell);
             }
         }
@@ -69,6 +79,16 @@ const UIController = (function() {
     }
 
     /**
+     * Update the move count display
+     * @param {number} moveCount - Current number of moves made
+     */
+    function updateMoveCountDisplay(moveCount) {
+        // For now, this could be displayed in the player display or elsewhere
+        // Implementation depends on where move count should be shown in UI
+        console.log(`Moves made: ${moveCount}`);
+    }
+
+    /**
      * Display game result (win or draw)
      * @param {Object} result - Game result object
      */
@@ -82,7 +102,89 @@ const UIController = (function() {
             messageDiv.className = `result-message ${result.type}`;
             messageDiv.textContent = result.message;
             elements.gameResult.appendChild(messageDiv);
+            
+            // Show celebration popup for wins
+            if (result.type === 'win') {
+                showCelebrationPopup(result.winner);
+            }
         }
+    }
+
+    /**
+     * Highlight winning cells on the board
+     * @param {Array} winningCells - Array of winning cell positions
+     */
+    function highlightWinningCells(winningCells) {
+        if (!elements.gameBoard || !winningCells) return;
+        
+        winningCells.forEach(position => {
+            const cell = getCellElement(position.row, position.col);
+            if (cell) {
+                cell.classList.add('winning');
+            }
+        });
+    }
+
+    /**
+     * Show celebration popup for game wins
+     * @param {string} winner - Winning player ('X' or 'O')
+     */
+    function showCelebrationPopup(winner) {
+        // Remove any existing celebration popup
+        const existingOverlay = document.querySelector('.celebration-overlay');
+        if (existingOverlay) {
+            existingOverlay.remove();
+        }
+
+        // Create celebration overlay
+        const overlay = document.createElement('div');
+        overlay.className = 'celebration-overlay';
+
+        // Create celebration popup
+        const popup = document.createElement('div');
+        popup.className = 'celebration-popup';
+
+        // Random celebration emoji
+        const celebrationEmojis = ['🎉', '🏆', '🎊', '✨', '🥳'];
+        const randomEmoji = celebrationEmojis[Math.floor(Math.random() * celebrationEmojis.length)];
+
+        popup.innerHTML = `
+            <div class="celebration-emoji">${randomEmoji}</div>
+            <div class="celebration-title">Congratulations!</div>
+            <div class="celebration-winner">Player ${winner} Wins!</div>
+            <div class="celebration-emojis">🎉 🎊 ✨ 🥳 🏆</div>
+            <button class="celebration-close">Close</button>
+        `;
+
+        overlay.appendChild(popup);
+        document.body.appendChild(overlay);
+
+        // Animate popup in
+        setTimeout(() => {
+            popup.classList.add('celebration-animate');
+        }, 10);
+
+        // Auto-close after 5 seconds
+        const autoCloseTimer = setTimeout(() => {
+            if (document.body.contains(overlay)) {
+                overlay.remove();
+            }
+        }, 5000);
+
+        // Manual close button
+        const closeButton = popup.querySelector('.celebration-close');
+        closeButton.addEventListener('click', () => {
+            clearTimeout(autoCloseTimer);
+            overlay.remove();
+        });
+
+        // Close on overlay click
+        overlay.addEventListener('click', (event) => {
+            if (event.target === overlay) {
+                clearTimeout(autoCloseTimer);
+                overlay.remove();
+            }
+        });
     }
 
 
@@ -225,12 +327,15 @@ const UIController = (function() {
         initializeElements,
         renderBoard,
         updatePlayerDisplay,
+        updateMoveCountDisplay,
         displayGameResult,
+        highlightWinningCells,
         attachEventListeners,
         resetDisplay,
         showError,
         getCellElement,
         showInvalidMoveEffect,
+        showCelebrationPopup,
         updateScorecard
     };
 })();
