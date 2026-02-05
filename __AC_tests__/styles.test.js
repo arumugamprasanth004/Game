@@ -4,307 +4,294 @@
  * Following testing standards: Jest, __AC_tests__ directory, .test.js suffix
  */
 
-// Setup DOM environment for testing
-const { JSDOM } = require('jsdom');
-
-// Create a comprehensive DOM environment with CSS
-const dom = new JSDOM(`
-<!DOCTYPE html>
-<html>
-<head>
-    <style>
-        /* Base styles */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Arial', sans-serif;
-            background: darkviolet;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #333;
-        }
-        
-        /* Game container */
+// Mock DOM environment setup with CSS styles
+document.head.innerHTML = `
+<style>
+    /* Base styles */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: 'Arial', sans-serif;
+        background: darkviolet;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #333;
+    }
+    
+    /* Game container */
+    .game-container {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        max-width: 500px;
+        width: 100%;
+    }
+    
+    /* Game board */
+    .game-board {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        gap: 8px;
+        max-width: 300px;
+        margin: 0 auto 1.5rem;
+        background: yellowgreen;
+        padding: 8px;
+        border-radius: 15px;
+    }
+    
+    .cell {
+        aspect-ratio: 1;
+        background-color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .cell:hover {
+        background-color: #f1f5f9;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    .cell.occupied {
+        cursor: not-allowed;
+    }
+    
+    .cell.occupied:hover {
+        transform: none;
+        background-color: #ffffff;
+    }
+    
+    /* Player marks */
+    .cell.x {
+        color: #e53e3e;
+    }
+    
+    .cell.o {
+        color: #3182ce;
+    }
+    
+    /* Winning cells highlight */
+    .cell.winning {
+        background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        color: white;
+        animation: pulse 1s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    /* Game result */
+    .result-message {
+        font-size: 1.3rem;
+        font-weight: bold;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        display: inline-block;
+    }
+    
+    .result-message.win {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: white;
+    }
+    
+    .result-message.draw {
+        background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        color: white;
+    }
+    
+    /* Buttons */
+    .reset-button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 0.75rem 2rem;
+        font-size: 1.1rem;
+        font-weight: bold;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .reset-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .reset-session-button {
+        background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    /* Scorecard */
+    .scorecard {
+        background: #f8fafc;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border: 2px solid #e2e8f0;
+    }
+    
+    .score-display {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        margin-bottom: 1rem;
+        gap: 1rem;
+    }
+    
+    .player-score {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0.75rem;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        min-width: 80px;
+    }
+    
+    .history-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem;
+        margin-bottom: 0.25rem;
+        background: #f7fafc;
+        border-radius: 6px;
+        font-size: 0.85rem;
+    }
+    
+    .game-result-text.winner-x {
+        color: #e53e3e;
+    }
+    
+    .game-result-text.winner-o {
+        color: #3182ce;
+    }
+    
+    .game-result-text.draw {
+        color: #ed8936;
+    }
+    
+    /* Animations */
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+    
+    /* Celebration popup */
+    .celebration-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+    }
+    
+    .celebration-popup {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        max-width: 400px;
+        width: 90%;
+        transform: scale(0.8);
+        opacity: 0;
+        transition: all 0.3s ease-out;
+    }
+    
+    .celebration-popup.celebration-animate {
+        transform: scale(1);
+        opacity: 1;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 480px) {
         .game-container {
-            background: white;
-            border-radius: 20px;
-            padding: 2rem;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            max-width: 500px;
-            width: 100%;
+            padding: 1.5rem;
+            margin: 1rem;
         }
         
-        /* Game board */
         .game-board {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            gap: 8px;
-            max-width: 300px;
-            margin: 0 auto 1.5rem;
-            background: yellowgreen;
-            padding: 8px;
-            border-radius: 15px;
+            max-width: 250px;
         }
         
         .cell {
-            aspect-ratio: 1;
-            background-color: #ffffff;
-            border: none;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.5rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            font-size: 2rem;
+        }
+    }
+    
+    @media (min-width: 768px) {
+        .game-container {
+            padding: 3rem;
         }
         
-        .cell:hover {
-            background-color: #f1f5f9;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        .game-board {
+            max-width: 350px;
         }
         
-        .cell.occupied {
-            cursor: not-allowed;
+        .cell {
+            font-size: 3rem;
         }
-        
-        .cell.occupied:hover {
-            transform: none;
-            background-color: #ffffff;
-        }
-        
-        /* Player marks */
-        .cell.x {
-            color: #e53e3e;
-        }
-        
-        .cell.o {
-            color: #3182ce;
-        }
-        
-        /* Winning cells highlight */
-        .cell.winning {
-            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
-            color: white;
-            animation: pulse 1s infinite;
-        }
-        
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-        
-        /* Game result */
-        .result-message {
-            font-size: 1.3rem;
-            font-weight: bold;
-            padding: 0.75rem 1.5rem;
-            border-radius: 10px;
-            display: inline-block;
-        }
-        
-        .result-message.win {
-            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
-            color: white;
-        }
-        
-        .result-message.draw {
-            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
-            color: white;
-        }
-        
-        /* Buttons */
-        .reset-button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 0.75rem 2rem;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-        
-        .reset-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-        }
-        
-        .reset-session-button {
-            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
-            color: white;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        
-        /* Scorecard */
-        .scorecard {
-            background: #f8fafc;
-            border-radius: 15px;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            border: 2px solid #e2e8f0;
-        }
-        
-        .score-display {
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            margin-bottom: 1rem;
-            gap: 1rem;
-        }
-        
-        .player-score {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 0.75rem;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            min-width: 80px;
-        }
-        
-        .history-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.5rem;
-            margin-bottom: 0.25rem;
-            background: #f7fafc;
-            border-radius: 6px;
-            font-size: 0.85rem;
-        }
-        
-        .game-result-text.winner-x {
-            color: #e53e3e;
-        }
-        
-        .game-result-text.winner-o {
-            color: #3182ce;
-        }
-        
-        .game-result-text.draw {
-            color: #ed8936;
-        }
-        
-        /* Animations */
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
-        
-        /* Celebration popup */
-        .celebration-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-        
-        .celebration-popup {
-            background: white;
-            border-radius: 20px;
-            padding: 2rem;
-            text-align: center;
-            max-width: 400px;
-            width: 90%;
-            transform: scale(0.8);
-            opacity: 0;
-            transition: all 0.3s ease-out;
-        }
-        
-        .celebration-popup.celebration-animate {
-            transform: scale(1);
-            opacity: 1;
-        }
-        
-        /* Responsive design */
-        @media (max-width: 480px) {
-            .game-container {
-                padding: 1.5rem;
-                margin: 1rem;
-            }
-            
-            .game-board {
-                max-width: 250px;
-            }
-            
-            .cell {
-                font-size: 2rem;
-            }
-        }
-        
-        @media (min-width: 768px) {
-            .game-container {
-                padding: 3rem;
-            }
-            
-            .game-board {
-                max-width: 350px;
-            }
-            
-            .cell {
-                font-size: 3rem;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="game-container">
-        <div class="scorecard" id="scorecard">
-            <div class="score-display">
-                <div class="player-score">
-                    <span class="score-value" id="score-x">0</span>
-                </div>
-                <div class="player-score">
-                    <span class="score-value" id="score-o">0</span>
-                </div>
-                <div class="player-score">
-                    <span class="score-value" id="score-draws">0</span>
-                </div>
-            </div>
-            <div class="history-list" id="history-list"></div>
-        </div>
-        <div id="current-player">Player X's Turn</div>
-        <div class="game-board" id="game-board"></div>
-        <div class="game-result" id="game-result"></div>
-        <button class="reset-button" id="reset-button">New Game</button>
-        <button class="reset-session-button" id="reset-session-button">Reset Session</button>
-    </div>
-</body>
-</html>
-`, {
-    resources: 'usable',
-    runScripts: 'dangerously'
-});
+    }
+</style>
+`;
 
-global.document = dom.window.document;
-global.window = dom.window;
+document.body.innerHTML = `
+<div class="game-container">
+    <div class="scorecard" id="scorecard">
+        <div class="score-display">
+            <div class="player-score">
+                <span class="score-value" id="score-x">0</span>
+            </div>
+            <div class="player-score">
+                <span class="score-value" id="score-o">0</span>
+            </div>
+            <div class="player-score">
+                <span class="score-value" id="score-draws">0</span>
+            </div>
+        </div>
+        <div class="history-list" id="history-list"></div>
+    </div>
+    <div id="current-player">Player X's Turn</div>
+    <div class="game-board" id="game-board"></div>
+    <div class="game-result" id="game-result"></div>
+    <button class="reset-button" id="reset-button">New Game</button>
+    <button class="reset-session-button" id="reset-session-button">Reset Session</button>
+</div>
+`;
 
 describe('CSS Styles and Visual Behavior Tests', () => {
     beforeEach(() => {

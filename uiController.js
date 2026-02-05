@@ -53,14 +53,6 @@ const UIController = (function() {
                     cell.classList.add(cellValue.toLowerCase());
                 }
 
-                // Check if this cell is part of winning combination
-                const isWinningCell = gameState.winningCells.some(
-                    winCell => winCell.row === row && winCell.col === col
-                );
-                if (isWinningCell) {
-                    cell.classList.add('winning');
-                }
-
                 elements.gameBoard.appendChild(cell);
             }
         }
@@ -90,82 +82,10 @@ const UIController = (function() {
             messageDiv.className = `result-message ${result.type}`;
             messageDiv.textContent = result.message;
             elements.gameResult.appendChild(messageDiv);
-
-            // Show celebration popup for wins
-            if (result.type === 'win') {
-                showCelebrationPopup(result.winner);
-            }
         }
     }
 
-    /**
-     * Show celebration popup with emojis for win
-     * @param {string} winner - Winning player ('X' or 'O')
-     */
-    function showCelebrationPopup(winner) {
-        // Create popup overlay
-        const overlay = document.createElement('div');
-        overlay.className = 'celebration-overlay';
-        
-        // Create popup content
-        const popup = document.createElement('div');
-        popup.className = 'celebration-popup';
-        
-        // Add celebration content
-        const celebrationEmojis = ['🎉', '🏆', '🎊', '✨', '🥳'];
-        const randomEmoji = celebrationEmojis[Math.floor(Math.random() * celebrationEmojis.length)];
-        
-        popup.innerHTML = `
-            <div class="celebration-emoji">${randomEmoji}</div>
-            <div class="celebration-title">Congratulations!</div>
-            <div class="celebration-winner">Player ${winner} Wins!</div>
-            <div class="celebration-emojis">🎉 🏆 🎊 ✨ 🥳</div>
-            <button class="celebration-close">Continue</button>
-        `;
-        
-        overlay.appendChild(popup);
-        document.body.appendChild(overlay);
-        
-        // Add click handler to close popup
-        const closeButton = popup.querySelector('.celebration-close');
-        closeButton.addEventListener('click', () => {
-            document.body.removeChild(overlay);
-        });
-        
-        // Auto-close after 5 seconds
-        setTimeout(() => {
-            if (document.body.contains(overlay)) {
-                document.body.removeChild(overlay);
-            }
-        }, 5000);
-        
-        // Add animation class after a brief delay
-        setTimeout(() => {
-            popup.classList.add('celebration-animate');
-        }, 100);
-    }
 
-    /**
-     * Highlight winning cells
-     * @param {Array} winningCells - Array of winning cell positions
-     */
-    function highlightWinningCells(winningCells) {
-        if (!elements.gameBoard || !winningCells.length) return;
-
-        const cells = elements.gameBoard.querySelectorAll('.cell');
-        cells.forEach(cell => {
-            const row = parseInt(cell.dataset.row);
-            const col = parseInt(cell.dataset.col);
-            
-            const isWinningCell = winningCells.some(
-                winCell => winCell.row === row && winCell.col === col
-            );
-            
-            if (isWinningCell) {
-                cell.classList.add('winning');
-            }
-        });
-    }
 
     /**
      * Update the scorecard display
@@ -306,13 +226,11 @@ const UIController = (function() {
         renderBoard,
         updatePlayerDisplay,
         displayGameResult,
-        highlightWinningCells,
         attachEventListeners,
         resetDisplay,
         showError,
         getCellElement,
         showInvalidMoveEffect,
-        showCelebrationPopup,
         updateScorecard
     };
 })();
@@ -326,93 +244,6 @@ if (!document.querySelector('style[data-ui-animations]')) {
             0%, 100% { transform: translateX(0); }
             25% { transform: translateX(-5px); }
             75% { transform: translateX(5px); }
-        }
-        
-        /* Celebration popup styles */
-        .celebration-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            animation: fadeIn 0.3s ease-out;
-        }
-        
-        .celebration-popup {
-            background: white;
-            border-radius: 20px;
-            padding: 2rem;
-            text-align: center;
-            max-width: 400px;
-            width: 90%;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-            transform: scale(0.8);
-            opacity: 0;
-            transition: all 0.3s ease-out;
-        }
-        
-        .celebration-popup.celebration-animate {
-            transform: scale(1);
-            opacity: 1;
-        }
-        
-        .celebration-emoji {
-            font-size: 4rem;
-            margin-bottom: 1rem;
-            animation: bounce 1s infinite;
-        }
-        
-        .celebration-title {
-            font-size: 2rem;
-            font-weight: bold;
-            color: #4a5568;
-            margin-bottom: 0.5rem;
-        }
-        
-        .celebration-winner {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #667eea;
-            margin-bottom: 1rem;
-        }
-        
-        .celebration-emojis {
-            font-size: 1.5rem;
-            margin-bottom: 1.5rem;
-            animation: pulse 2s infinite;
-        }
-        
-        .celebration-close {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 0.75rem 2rem;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        
-        .celebration-close:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-            40% { transform: translateY(-20px); }
-            60% { transform: translateY(-10px); }
         }
     `;
     document.head.appendChild(style);

@@ -4,43 +4,25 @@
  * Following testing standards: Jest, __AC_tests__ directory, .test.js suffix
  */
 
-// Setup DOM environment for testing
-const { JSDOM } = require('jsdom');
-
-// Create a mock DOM environment
-const dom = new JSDOM(`
-<!DOCTYPE html>
-<html>
-<head>
-    <style>
-        .cell { transition: all 0.2s ease; }
-        .winning { animation: pulse 1s infinite; }
-        .celebration-overlay { position: fixed; z-index: 1000; }
-    </style>
-</head>
-<body>
-    <div class="game-container">
-        <div class="scorecard" id="scorecard">
-            <div class="score-display">
-                <span class="score-value" id="score-x">0</span>
-                <span class="score-value" id="score-o">0</span>
-                <span class="score-value" id="score-draws">0</span>
-            </div>
-            <div class="games-played">Games Played: <span id="games-played">0</span></div>
-            <div class="history-list" id="history-list"></div>
+// Mock DOM environment setup
+document.body.innerHTML = `
+<div class="game-container">
+    <div class="scorecard" id="scorecard">
+        <div class="score-display">
+            <span class="score-value" id="score-x">0</span>
+            <span class="score-value" id="score-o">0</span>
+            <span class="score-value" id="score-draws">0</span>
         </div>
-        <div id="current-player">Player X's Turn</div>
-        <div class="game-board" id="game-board"></div>
-        <div class="game-result" id="game-result"></div>
-        <button class="reset-button" id="reset-button">New Game</button>
-        <button class="reset-session-button" id="reset-session-button">Reset Session</button>
+        <div class="games-played">Games Played: <span id="games-played">0</span></div>
+        <div class="history-list" id="history-list"></div>
     </div>
-</body>
-</html>
-`);
-
-global.document = dom.window.document;
-global.window = dom.window;
+    <div id="current-player">Player X's Turn</div>
+    <div class="game-board" id="game-board"></div>
+    <div class="game-result" id="game-result"></div>
+    <button class="reset-button" id="reset-button">New Game</button>
+    <button class="reset-session-button" id="reset-session-button">Reset Session</button>
+</div>
+`;
 
 // Load the UI Controller module
 const fs = require('fs');
@@ -57,19 +39,50 @@ const UIController = createUIController();
 
 describe('UIController Comprehensive Tests', () => {
     beforeEach(() => {
-        // Reset DOM to initial state
-        document.getElementById('game-board').innerHTML = '';
-        document.getElementById('game-result').innerHTML = '';
-        document.getElementById('current-player').textContent = "Player X's Turn";
-        document.getElementById('score-x').textContent = '0';
-        document.getElementById('score-o').textContent = '0';
-        document.getElementById('score-draws').textContent = '0';
-        document.getElementById('games-played').textContent = '0';
-        document.getElementById('history-list').innerHTML = '';
+        // Reset DOM to initial state - check if elements exist first
+        const gameBoard = document.getElementById('game-board');
+        const gameResult = document.getElementById('game-result');
+        const currentPlayer = document.getElementById('current-player');
+        const scoreX = document.getElementById('score-x');
+        const scoreO = document.getElementById('score-o');
+        const scoreDraws = document.getElementById('score-draws');
+        const gamesPlayed = document.getElementById('games-played');
+        const historyList = document.getElementById('history-list');
+        
+        if (gameBoard) gameBoard.innerHTML = '';
+        if (gameResult) gameResult.innerHTML = '';
+        if (currentPlayer) currentPlayer.textContent = "Player X's Turn";
+        if (scoreX) scoreX.textContent = '0';
+        if (scoreO) scoreO.textContent = '0';
+        if (scoreDraws) scoreDraws.textContent = '0';
+        if (gamesPlayed) gamesPlayed.textContent = '0';
+        if (historyList) historyList.innerHTML = '';
         
         // Remove any celebration overlays
         const overlays = document.querySelectorAll('.celebration-overlay');
         overlays.forEach(overlay => overlay.remove());
+        
+        // Re-add any removed elements for tests that need them
+        if (!gameBoard) {
+            const newGameBoard = document.createElement('div');
+            newGameBoard.id = 'game-board';
+            newGameBoard.className = 'game-board';
+            document.querySelector('.game-container').appendChild(newGameBoard);
+        }
+        
+        if (!currentPlayer) {
+            const newCurrentPlayer = document.createElement('div');
+            newCurrentPlayer.id = 'current-player';
+            newCurrentPlayer.textContent = "Player X's Turn";
+            document.querySelector('.game-container').appendChild(newCurrentPlayer);
+        }
+        
+        if (!gameResult) {
+            const newGameResult = document.createElement('div');
+            newGameResult.id = 'game-result';
+            newGameResult.className = 'game-result';
+            document.querySelector('.game-container').appendChild(newGameResult);
+        }
         
         // Initialize UI elements
         UIController.initializeElements();

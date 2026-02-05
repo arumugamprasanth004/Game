@@ -4,34 +4,23 @@
  * Following testing standards: Jest, __AC_tests__ directory, .test.js suffix
  */
 
-// Setup DOM environment for testing
-const { JSDOM } = require('jsdom');
-
-// Create a mock DOM environment
-const dom = new JSDOM(`
-<!DOCTYPE html>
-<html>
-<body>
-    <div class="game-container">
-        <div class="scorecard" id="scorecard">
-            <span class="score-value" id="score-x">0</span>
-            <span class="score-value" id="score-o">0</span>
-            <span class="score-value" id="score-draws">0</span>
-            <span id="games-played">0</span>
-            <div class="history-list" id="history-list"></div>
-        </div>
-        <div id="current-player">Player X's Turn</div>
-        <div class="game-board" id="game-board"></div>
-        <div class="game-result" id="game-result"></div>
-        <button class="reset-button" id="reset-button">New Game</button>
-        <button class="reset-session-button" id="reset-session-button">Reset Session</button>
+// Mock DOM environment setup
+document.body.innerHTML = `
+<div class="game-container">
+    <div class="scorecard" id="scorecard">
+        <span class="score-value" id="score-x">0</span>
+        <span class="score-value" id="score-o">0</span>
+        <span class="score-value" id="score-draws">0</span>
+        <span id="games-played">0</span>
+        <div class="history-list" id="history-list"></div>
     </div>
-</body>
-</html>
-`);
-
-global.document = dom.window.document;
-global.window = dom.window;
+    <div id="current-player">Player X's Turn</div>
+    <div class="game-board" id="game-board"></div>
+    <div class="game-result" id="game-result"></div>
+    <button class="reset-button" id="reset-button">New Game</button>
+    <button class="reset-session-button" id="reset-session-button">Reset Session</button>
+</div>
+`;
 
 // Load required modules
 const fs = require('fs');

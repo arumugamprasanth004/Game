@@ -3,6 +3,11 @@
  * Configures testing environment and global utilities
  */
 
+// Add TextEncoder/TextDecoder polyfills for Node.js compatibility
+const { TextEncoder, TextDecoder } = require('util');
+global.TextEncoder = TextEncoder;
+global.TextDecoder = TextDecoder;
+
 // Mock DOM elements for testing
 global.document = {
     getElementById: jest.fn(),

@@ -239,18 +239,7 @@ h1 {
     color: #3182ce;
 }
 
-/* Winning cells highlight */
-.cell.winning {
-    background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
-    color: white;
-    animation: pulse 1s infinite;
-}
 
-@keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-    100% { transform: scale(1); }
-}
 
 /* Game result */
 .game-result {
